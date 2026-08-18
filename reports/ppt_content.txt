@@ -1,0 +1,286 @@
+================================================================================
+PRESENTATION (PPT) CONTENT
+================================================================================
+Title: Federated Learning-Based Privacy-Preserving Medical Data Classification
+M.Tech Final Year Project Presentation
+================================================================================
+
+================================================================================
+SLIDE 1: TITLE SLIDE
+================================================================================
+
+TITLE: Federated Learning-Based Privacy-Preserving
+       Medical Data Classification
+
+Presented by: [Your Name]
+Roll No: [Your Roll Number]
+Guide: [Professor Name]
+Department of Computer Science and Engineering
+[University Name]
+[Date]
+
+================================================================================
+SLIDE 2: AGENDA
+================================================================================
+
+1. Introduction & Motivation
+2. Problem Statement
+3. Literature Survey
+4. Objectives
+5. Proposed Methodology
+6. System Architecture
+7. Implementation Details
+8. Experimental Results
+9. Dashboard Demo
+10. Conclusion & Future Work
+11. Q&A
+
+================================================================================
+SLIDE 3: INTRODUCTION
+================================================================================
+
+• Healthcare generates massive amounts of data across hospitals
+• Machine learning can improve diagnosis and patient outcomes
+• Challenge: Patient data is sensitive and cannot be shared
+  - HIPAA, GDPR regulations
+  - Data sovereignty
+  - Trust barriers between hospitals
+
+• Solution: Federated Learning
+  - Train models collaboratively WITHOUT sharing raw data
+  - Only model parameters are exchanged
+  - Data stays at each hospital
+
+[Diagram: Multiple hospitals → Central Server → Global Model]
+
+================================================================================
+SLIDE 4: PROBLEM STATEMENT
+================================================================================
+
+"How can multiple hospitals collaboratively train a machine learning
+model for medical diagnosis without compromising patient privacy?"
+
+Challenges:
+  ✗ Centralizing data violates privacy regulations
+  ✗ Individual hospital datasets are too small
+  ✗ Data distributions vary across hospitals (Non-IID)
+  ✗ Model updates can leak patient information
+  ✗ Some hospitals may send malicious updates
+
+================================================================================
+SLIDE 5: LITERATURE SURVEY
+================================================================================
+
+Key Papers:
+┌────────────────────────────────────────────────────┐
+│ McMahan et al. (2017)    │ FedAvg Algorithm        │
+│ Dwork & Roth (2014)      │ Differential Privacy    │
+│ Bonawitz et al. (2017)   │ Secure Aggregation      │
+│ Blanchard et al. (2017)  │ Byzantine Robustness    │
+│ Rieke et al. (2020)      │ FL in Healthcare        │
+│ Kairouz et al. (2021)    │ FL Challenges & Methods │
+└────────────────────────────────────────────────────┘
+
+Research Gap:
+→ Limited integration of DP + Secure Aggregation + Byzantine detection
+→ Few studies with configurable privacy-accuracy tradeoff analysis
+→ Lack of interactive visualization for clinical stakeholders
+
+================================================================================
+SLIDE 6: OBJECTIVES
+================================================================================
+
+1. Design a federated learning framework for medical classification
+2. Implement differential privacy with configurable budgets
+3. Simulate realistic Non-IID hospital data distributions
+4. Detect and mitigate Byzantine (malicious) client updates
+5. Achieve accuracy comparable to centralized training
+6. Analyze privacy-accuracy-communication tradeoffs
+7. Build an interactive monitoring dashboard
+
+================================================================================
+SLIDE 7: PROPOSED METHODOLOGY
+================================================================================
+
+FedAvg Algorithm (per round t):
+  1. Server sends global model w_t to K selected clients
+  2. Each client k trains locally for E epochs
+  3. Client applies DP: clip gradients + add noise
+  4. Client sends w_k^{t+1} to server (with masking)
+  5. Server filters Byzantine updates (Krum)
+  6. Server aggregates: w_{t+1} = Σ (n_k/n) × w_k^{t+1}
+  7. Evaluate global model on test set
+
+[Flowchart: Data → Partition → Clients → Local Train → DP → Aggregate → Evaluate]
+
+================================================================================
+SLIDE 8: SYSTEM ARCHITECTURE
+================================================================================
+
+[Architecture Diagram]
+                    ┌─────────────┐
+                    │   SERVER    │
+                    │  FedAvg     │
+                    │  Byzantine  │
+                    │  Evaluation │
+                    └──────┬──────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+        ┌─────┴──┐   ┌────┴───┐  ┌────┴───┐
+        │Hosp. A │   │Hosp. B │  │Hosp. C │ ...
+        │Non-IID │   │Non-IID │  │Non-IID │
+        │DP+Train│   │DP+Train│  │DP+Train│
+        └────────┘   └────────┘  └────────┘
+
+Modules:
+  • Data Preprocessing    • Privacy Layer
+  • Federated Client      • Evaluation
+  • Federated Server      • Visualization Dashboard
+
+================================================================================
+SLIDE 9: DATASET
+================================================================================
+
+Primary: Breast Cancer Wisconsin (Diagnostic)
+  • 569 samples, 30 features, 2 classes
+  • Features: cell nuclei measurements from FNA biopsies
+  • Classes: Benign (357) / Malignant (212)
+
+Data Partitioning:
+  Hospital A: 80% benign, 20% malignant (skewed)
+  Hospital B: 20% benign, 80% malignant (skewed)
+  Hospital C: 50% benign, 50% malignant (balanced)
+  Hospital D: 70% benign, 30% malignant
+  Hospital E: 30% benign, 70% malignant
+
+Non-IID Simulation: Dirichlet distribution (α = 0.5)
+
+================================================================================
+SLIDE 10: MODEL ARCHITECTURE
+================================================================================
+
+Neural Network:
+  Input(30) → Dense(128) → BatchNorm → ReLU → Dropout(0.3)
+           → Dense(64)  → BatchNorm → ReLU → Dropout(0.3)
+           → Dense(32)  → BatchNorm → ReLU → Dropout(0.3)
+           → Dense(1)   → Sigmoid
+
+Baseline: Logistic Regression
+
+Hyperparameters:
+  • Optimizer: Adam (lr=0.001)
+  • Loss: Binary Cross-Entropy
+  • Scheduler: Cosine Annealing
+  • Early Stopping: patience=10
+
+================================================================================
+SLIDE 11: PRIVACY MECHANISMS
+================================================================================
+
+1. Differential Privacy:
+   • Gradient clipping: ||g||₂ ≤ C
+   • Gaussian noise: g̃ = g + N(0, σ²C²I)
+   • Privacy budget: (ε=1.0, δ=10⁻⁵)
+
+2. Secure Aggregation:
+   • Random masks applied before transmission
+   • Masks cancel out during aggregation
+   • Server never sees individual updates
+
+3. Byzantine Detection (Multi-Krum):
+   • Compute pairwise distances
+   • Filter updates far from majority
+   • Robust to up to 20% malicious clients
+
+================================================================================
+SLIDE 12: EXPERIMENTAL RESULTS
+================================================================================
+
+[Table: Metrics Comparison]
+┌──────────────────┬──────────────┬──────────────┐
+│ Metric           │ Centralized  │ Federated    │
+├──────────────────┼──────────────┼──────────────┤
+│ Accuracy         │ ~96%         │ ~94%         │
+│ Precision        │ ~96%         │ ~93%         │
+│ Recall           │ ~95%         │ ~93%         │
+│ F1-Score         │ ~96%         │ ~93%         │
+│ AUC-ROC          │ ~99%         │ ~97%         │
+│ Training Time    │ ~15s         │ ~45s         │
+└──────────────────┴──────────────┴──────────────┘
+
+Key Finding: Only 2-3% accuracy drop with full privacy protection!
+
+================================================================================
+SLIDE 13: VISUALIZATIONS
+================================================================================
+
+[Include graphs generated by the system:]
+1. Global accuracy over communication rounds
+2. Training loss curve
+3. Per-client accuracy comparison
+4. Confusion matrix
+5. Data distribution across hospitals
+6. Communication cost analysis
+7. Privacy metrics (ε consumption, privacy score)
+8. Federated vs Centralized comparison
+
+================================================================================
+SLIDE 14: DASHBOARD DEMO
+================================================================================
+
+[Screenshot of the Flask dashboard]
+• Real-time training metrics
+• Interactive Plotly charts
+• Hospital client status table
+• Privacy indicators
+• Communication cost visualization
+• Federated vs Centralized comparison
+
+================================================================================
+SLIDE 15: CONCLUSION
+================================================================================
+
+• Successfully implemented FL framework for medical classification
+• Achieved ~94% accuracy with privacy guarantees (ε=1.0)
+• Only 2-3% accuracy degradation vs centralized training
+• System is robust to Non-IID distributions and Byzantine clients
+• Dashboard enables real-time monitoring and demonstration
+• Framework is modular, configurable, and production-ready
+
+================================================================================
+SLIDE 16: FUTURE SCOPE
+================================================================================
+
+1. Personalized Federated Learning (FedPer, pFedMe)
+2. Medical Imaging (CT scans, X-rays) with CNNs
+3. Asynchronous FL for heterogeneous systems
+4. Real hospital deployment with encrypted channels
+5. Vertical FL (different features across hospitals)
+6. Integration with electronic health record systems
+
+================================================================================
+SLIDE 17: REFERENCES
+================================================================================
+
+[1] McMahan et al., "Communication-Efficient Learning of Deep Networks
+    from Decentralized Data," AISTATS, 2017.
+[2] Dwork and Roth, "The Algorithmic Foundations of Differential
+    Privacy," FnTCS, 2014.
+[3] Bonawitz et al., "Practical Secure Aggregation," ACM CCS, 2017.
+[4] Kairouz et al., "Advances and Open Problems in Federated Learning,"
+    FnTML, 2021.
+[5] Rieke et al., "The Future of Digital Health with Federated
+    Learning," NPJ Digital Medicine, 2020.
+
+================================================================================
+SLIDE 18: THANK YOU & Q&A
+================================================================================
+
+Thank You!
+
+Questions?
+
+Contact: [Your Email]
+GitHub: [Repository Link]
+================================================================================

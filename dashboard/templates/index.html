@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Federated Learning Dashboard for Privacy-Preserving Medical Data Classification">
+    <title>FL Medical Dashboard — Privacy-Preserving Classification</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Plotly for interactive charts -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f36;
+            --bg-card-hover: #222847;
+            --border: #2a2f4a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-teal: #14b8a6;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --accent-green: #22c55e;
+            --gradient-1: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --gradient-2: linear-gradient(135deg, #14b8a6, #3b82f6);
+            --gradient-3: linear-gradient(135deg, #f43f5e, #f59e0b);
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── Animated Background ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(20, 184, 166, 0.04) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            position: relative; z-index: 10;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            display: flex; align-items: center; gap: 16px;
+        }
+
+        .header-title .icon {
+            width: 48px; height: 48px;
+            background: var(--gradient-1);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        .header-title h1 {
+            font-size: 20px; font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            font-size: 13px; color: var(--text-secondary);
+        }
+
+        .header-status {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 13px; color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+        }
+
+        /* ─── Main Content ─── */
+        .main {
+            position: relative; z-index: 5;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 28px 32px 60px;
+        }
+
+        /* ─── Stat Cards Row ─── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px;
+        }
+
+        .stat-card:nth-child(1)::before { background: var(--gradient-1); }
+        .stat-card:nth-child(2)::before { background: var(--gradient-2); }
+        .stat-card:nth-child(3)::before { background: var(--gradient-3); }
+        .stat-card:nth-child(4)::before { background: linear-gradient(135deg, var(--accent-green), var(--accent-teal)); }
+        .stat-card:nth-child(5)::before { background: linear-gradient(135deg, var(--accent-amber), var(--accent-rose)); }
+        .stat-card:nth-child(6)::before { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .stat-card .sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ─── Section ─── */
+        .section { margin-bottom: 28px; }
+
+        .section-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .section-header i {
+            font-size: 18px;
+            color: var(--accent-blue);
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* ─── Chart Containers ─── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            border-color: rgba(59, 130, 246, 0.2);
+            box-shadow: var(--shadow);
+        }
+
+        .chart-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            width: 100%;
+            min-height: 320px;
+        }
+
+        /* ─── Client Table ─── */
+        .client-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .client-table th {
+            text-align: left;
+            padding: 14px 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .client-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(42, 47, 74, 0.5);
+            color: var(--text-primary);
+        }
+
+        .client-table tr:hover td {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent-green);
+        }
+
+        .badge-warn {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-amber);
+        }
+
+        /* ─── Comparison Bar ─── */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .compare-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .compare-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(42, 47, 74, 0.4);
+        }
+
+        .metric-row:last-child { border: none; }
+
+        .metric-label { color: var(--text-secondary); font-size: 13px; }
+        .metric-value { font-weight: 700; font-size: 16px; }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .header { padding: 16px 20px; flex-direction: column; gap: 12px; }
+            .main { padding: 16px; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ─── Loading Animation ─── */
+        .loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .loader-spinner {
+            width: 40px; height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-title">
+            <div class="icon"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <h1>FL Medical Dashboard</h1>
+                <p>Privacy-Preserving Medical Data Classification</p>
+            </div>
+        </div>
+        <div class="header-status">
+            <div class="status-dot"></div>
+            <span id="statusText">Loading...</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <!-- Stat Cards -->
+        <div class="stats-grid fade-in" id="statsGrid">
+            <div class="stat-card">
+                <div class="label">Global Accuracy</div>
+                <div class="value" id="globalAccuracy">—</div>
+                <div class="sub">Best achieved</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">F1 Score</div>
+                <div class="value" id="f1Score">—</div>
+                <div class="sub">Weighted average</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Training Rounds</div>
+                <div class="value" id="totalRounds">—</div>
+                <div class="sub">Communication rounds</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Active Clients</div>
+                <div class="value" id="numClients">—</div>
+                <div class="sub">Hospital nodes</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Privacy Score</div>
+                <div class="value" id="privacyScore">—</div>
+                <div class="sub">DP protection level</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Training Time</div>
+                <div class="value" id="trainingTime">—</div>
+                <div class="sub">Total elapsed</div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-chart-line"></i>
+                <h2>Training Progress</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Global Accuracy Over Rounds</h3>
+                    <div class="chart-container" id="accuracyChart"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Training Loss Over Rounds</h3>
+                    <div class="chart-container" id="lossChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Client Comparison -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-hospital"></i>
+                <h2>Hospital Client Status</h2>
+            </div>
+            <div class="chart-card">
+                <table class="client-table" id="clientTable">
+                    <thead>
+                        <tr>
+                            <th>Hospital</th>
+                            <th>Samples</th>
+                            <th>Class 0</th>
+                            <th>Class 1</th>
+                            <th>Data Share</th>
+                            <th>Accuracy</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientTableBody">
+                        <tr><td colspan="7" class="loader"><div class="loader-spinner"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Client Accuracy Comparison Chart -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-chart-bar"></i>
+                <h2>Client Accuracy Comparison</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Per-Client Training Accuracy</h3>
+                    <div class="chart-container" id="clientAccChart"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Communication Cost</h3>
+                    <div class="chart-container" id="commChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Privacy Section -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-lock"></i>
+                <h2>Privacy Metrics</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Privacy Budget Consumption (ε)</h3>
+                    <div class="chart-container" id="privacyChart"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Privacy Score Over Rounds</h3>
+                    <div class="chart-container" id="privacyScoreChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div class="section">
+            <div class="section-header">
+                <i class="fas fa-balance-scale"></i>
+                <h2>Federated vs Centralized Comparison</h2>
+            </div>
+            <div class="comparison-grid" id="comparisonGrid">
+                <div class="compare-card">
+                    <h3><i class="fas fa-network-wired" style="color:var(--accent-blue)"></i> Federated Learning</h3>
+                    <div id="fedMetrics"><div class="loader"><div class="loader-spinner"></div></div></div>
+                </div>
+                <div class="compare-card">
+                    <h3><i class="fas fa-server" style="color:var(--accent-purple)"></i> Centralized Learning</h3>
+                    <div id="centMetrics"><div class="loader"><div class="loader-spinner"></div></div></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ═══════════════════════════════════════
+        // Plotly theme
+        // ═══════════════════════════════════════
+        const plotlyLayout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#94a3b8', family: 'Inter', size: 12 },
+            xaxis: { gridcolor: 'rgba(42,47,74,0.5)', zerolinecolor: 'rgba(42,47,74,0.5)' },
+            yaxis: { gridcolor: 'rgba(42,47,74,0.5)', zerolinecolor: 'rgba(42,47,74,0.5)' },
+            margin: { t: 10, r: 20, b: 50, l: 60 },
+            legend: { bgcolor: 'rgba(0,0,0,0)' },
+        };
+
+        const plotlyConfig = { responsive: true, displayModeBar: false };
+
+        // ═══════════════════════════════════════
+        // Fetch data and render
+        // ═══════════════════════════════════════
+        async function fetchJSON(url) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) return {};
+                return await res.json();
+            } catch { return {}; }
+        }
+
+        async function loadDashboard() {
+            const [summary, fed, metrics, clients, privacy, comm, comparison] = await Promise.all([
+                fetchJSON('/api/summary'),
+                fetchJSON('/api/federated-results'),
+                fetchJSON('/api/metrics'),
+                fetchJSON('/api/clients'),
+                fetchJSON('/api/privacy'),
+                fetchJSON('/api/communication'),
+                fetchJSON('/api/comparison'),
+            ]);
+
+            // Status
+            document.getElementById('statusText').textContent =
+                fed.best_accuracy ? 'Training Complete' : 'No results yet — run train.py first';
+
+            // Stat cards
+            const fedM = fed.final_metrics || {};
+            document.getElementById('globalAccuracy').textContent =
+                fed.best_accuracy ? (fed.best_accuracy * 100).toFixed(1) + '%' : '—';
+            document.getElementById('f1Score').textContent =
+                fedM.f1_score ? (fedM.f1_score * 100).toFixed(1) + '%' : '—';
+            document.getElementById('totalRounds').textContent = fed.total_rounds || '—';
+            document.getElementById('numClients').textContent =
+                fed.config ? fed.config.num_clients : '—';
+            document.getElementById('trainingTime').textContent =
+                fed.total_time ? fed.total_time.toFixed(1) + 's' : '—';
+
+            // Privacy score
+            const privacyData = Array.isArray(privacy) ? privacy : [];
+            if (privacyData.length > 0) {
+                const lastPS = privacyData[privacyData.length - 1].privacy_score;
+                document.getElementById('privacyScore').textContent = (lastPS * 100).toFixed(0) + '%';
+            } else {
+                document.getElementById('privacyScore').textContent = fed.config?.dp_enabled ? 'Active' : 'Off';
+            }
+
+            // ─── Accuracy Chart ───
+            const accHistory = (fed.summary || {}).accuracy_history || [];
+            if (accHistory.length > 0) {
+                Plotly.newPlot('accuracyChart', [{
+                    x: accHistory.map((_, i) => i + 1),
+                    y: accHistory.map(v => v * 100),
+                    type: 'scatter', mode: 'lines+markers',
+                    line: { color: '#3b82f6', width: 2.5 },
+                    marker: { size: 4 },
+                    fill: 'tozeroy',
+                    fillcolor: 'rgba(59,130,246,0.08)',
+                }], { ...plotlyLayout, xaxis: { ...plotlyLayout.xaxis, title: 'Round' }, yaxis: { ...plotlyLayout.yaxis, title: 'Accuracy (%)' } }, plotlyConfig);
+            }
+
+            // ─── Loss Chart ───
+            const lossHistory = (fed.summary || {}).loss_history || [];
+            if (lossHistory.length > 0) {
+                Plotly.newPlot('lossChart', [{
+                    x: lossHistory.map((_, i) => i + 1),
+                    y: lossHistory,
+                    type: 'scatter', mode: 'lines+markers',
+                    line: { color: '#f43f5e', width: 2.5 },
+                    marker: { size: 4 },
+                    fill: 'tozeroy',
+                    fillcolor: 'rgba(244,63,94,0.08)',
+                }], { ...plotlyLayout, xaxis: { ...plotlyLayout.xaxis, title: 'Round' }, yaxis: { ...plotlyLayout.yaxis, title: 'Loss' } }, plotlyConfig);
+            }
+
+            // ─── Client Table ───
+            const tbody = document.getElementById('clientTableBody');
+            if (Array.isArray(clients) && clients.length > 0) {
+                tbody.innerHTML = clients.map(c => `
+                    <tr>
+                        <td><strong>${c.name}</strong></td>
+                        <td>${c.num_samples}</td>
+                        <td>${c.class_distribution?.['0'] || c.class_distribution?.[0] || '—'}</td>
+                        <td>${c.class_distribution?.['1'] || c.class_distribution?.[1] || '—'}</td>
+                        <td>${(c.fraction * 100).toFixed(1)}%</td>
+                        <td>${c.latest_accuracy ? (c.latest_accuracy * 100).toFixed(1) + '%' : '—'}</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No client data available</td></tr>';
+            }
+
+            // ─── Client Accuracy Chart ───
+            const clientMetrics = metrics.client_metrics || {};
+            const clientTraces = Object.entries(clientMetrics).map(([name, rounds], i) => ({
+                x: rounds.map((_, j) => j + 1),
+                y: rounds.map(r => (r.accuracy || 0) * 100),
+                type: 'scatter', mode: 'lines',
+                name: name,
+                line: { width: 2 },
+            }));
+            if (clientTraces.length > 0) {
+                Plotly.newPlot('clientAccChart', clientTraces, {
+                    ...plotlyLayout,
+                    xaxis: { ...plotlyLayout.xaxis, title: 'Round' },
+                    yaxis: { ...plotlyLayout.yaxis, title: 'Training Accuracy (%)' },
+                }, plotlyConfig);
+            }
+
+            // ─── Communication Chart ───
+            const commData = Array.isArray(comm) ? comm : [];
+            if (commData.length > 0) {
+                Plotly.newPlot('commChart', [{
+                    x: commData.map(c => c.round),
+                    y: commData.map(c => c.total_bytes / 1024),
+                    type: 'bar',
+                    marker: { color: 'rgba(20,184,166,0.7)' },
+                }], {
+                    ...plotlyLayout,
+                    xaxis: { ...plotlyLayout.xaxis, title: 'Round' },
+                    yaxis: { ...plotlyLayout.yaxis, title: 'Communication (KB)' },
+                }, plotlyConfig);
+            }
+
+            // ─── Privacy Charts ───
+            if (privacyData.length > 0) {
+                Plotly.newPlot('privacyChart', [{
+                    x: privacyData.map(p => p.round),
+                    y: privacyData.map(p => p.epsilon),
+                    type: 'scatter', mode: 'lines+markers',
+                    line: { color: '#f43f5e', width: 2 },
+                    marker: { size: 5 },
+                }], {
+                    ...plotlyLayout,
+                    xaxis: { ...plotlyLayout.xaxis, title: 'Round' },
+                    yaxis: { ...plotlyLayout.yaxis, title: 'Cumulative ε' },
+                }, plotlyConfig);
+
+                Plotly.newPlot('privacyScoreChart', [{
+                    x: privacyData.map(p => p.round),
+                    y: privacyData.map(p => p.privacy_score * 100),
+                    type: 'scatter', mode: 'lines+markers',
+                    line: { color: '#22c55e', width: 2 },
+                    fill: 'tozeroy',
+                    fillcolor: 'rgba(34,197,94,0.08)',
+                }], {
+                    ...plotlyLayout,
+                    xaxis: { ...plotlyLayout.xaxis, title: 'Round' },
+                    yaxis: { ...plotlyLayout.yaxis, title: 'Privacy Score (%)', range: [0, 105] },
+                }, plotlyConfig);
+            }
+
+            // ─── Comparison ───
+            const fedComp = comparison.federated || {};
+            const centComp = comparison.centralized || {};
+
+            function renderMetrics(containerId, data, keys) {
+                const el = document.getElementById(containerId);
+                if (!data || Object.keys(data).length === 0) {
+                    el.innerHTML = '<p style="color:var(--text-muted);">No data — run training first</p>';
+                    return;
+                }
+                el.innerHTML = keys.map(([k, label]) => `
+                    <div class="metric-row">
+                        <span class="metric-label">${label}</span>
+                        <span class="metric-value">${typeof data[k] === 'number' ? (k.includes('time') ? data[k].toFixed(1) + 's' : (data[k] * 100).toFixed(1) + '%') : '—'}</span>
+                    </div>
+                `).join('');
+            }
+
+            const metricKeys = [
+                ['accuracy', 'Accuracy'], ['f1_score', 'F1 Score'],
+                ['precision', 'Precision'], ['recall', 'Recall'], ['auc_roc', 'AUC-ROC'],
+            ];
+            renderMetrics('fedMetrics', fedComp, [...metricKeys, ['total_time', 'Training Time']]);
+            renderMetrics('centMetrics', centComp, [...metricKeys, ['training_time', 'Training Time']]);
+        }
+
+        // Load on page ready
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+
+</body>
+</html>

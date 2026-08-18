@@ -1,0 +1,30 @@
+{
+    "distribution_iid": {
+        "best_accuracy": 0.958041958041958,
+        "final_accuracy": 0.958041958041958
+    },
+    "distribution_non_iid": {
+        "best_accuracy": 0.951048951048951,
+        "final_accuracy": 0.9440559440559441
+    },
+    "clients_2": {
+        "best_accuracy": 0.951048951048951,
+        "final_accuracy": 0.951048951048951
+    },
+    "clients_3": {
+        "best_accuracy": 0.8951048951048951,
+        "final_accuracy": 0.8811188811188811
+    },
+    "clients_5": {
+        "best_accuracy": 0.951048951048951,
+        "final_accuracy": 0.9440559440559441
+    },
+    "dp_enabled": {
+        "best_accuracy": 0.951048951048951,
+        "final_accuracy": 0.9440559440559441
+    },
+    "dp_disabled": {
+        "best_accuracy": 0.958041958041958,
+        "final_accuracy": 0.951048951048951
+    }
+}

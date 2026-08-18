@@ -1,0 +1,237 @@
+{
+    "experiment": "federated_learning",
+    "config": {
+        "dataset": "breast_cancer",
+        "num_clients": 5,
+        "num_rounds": 50,
+        "distribution_type": "non_iid",
+        "dp_enabled": true,
+        "local_epochs": 5,
+        "learning_rate": 0.001,
+        "model_type": "neural_network"
+    },
+    "final_metrics": {
+        "accuracy": 0.9440559440559441,
+        "precision": 0.9472345835982199,
+        "recall": 0.9440559440559441,
+        "f1_score": 0.9439737700607265,
+        "auc_roc": 0.9974569640062599,
+        "confusion_matrix": [
+            [
+                65,
+                7
+            ],
+            [
+                1,
+                70
+            ]
+        ],
+        "classification_report": {
+            "0.0": {
+                "precision": 0.9848484848484849,
+                "recall": 0.9027777777777778,
+                "f1-score": 0.9420289855072463,
+                "support": 72.0
+            },
+            "1.0": {
+                "precision": 0.9090909090909091,
+                "recall": 0.9859154929577465,
+                "f1-score": 0.9459459459459459,
+                "support": 71.0
+            },
+            "accuracy": 0.9440559440559441,
+            "macro avg": {
+                "precision": 0.946969696969697,
+                "recall": 0.9443466353677621,
+                "f1-score": 0.9439874657265961,
+                "support": 143.0
+            },
+            "weighted avg": {
+                "precision": 0.9472345835982199,
+                "recall": 0.9440559440559441,
+                "f1-score": 0.9439737700607265,
+                "support": 143.0
+            }
+        },
+        "test_loss": 0.14134387455724337
+    },
+    "best_accuracy": 0.951048951048951,
+    "total_rounds": 28,
+    "total_time": 12.059631109237671,
+    "summary": {
+        "total_rounds": 28,
+        "best_accuracy": 0.951048951048951,
+        "final_accuracy": 0.9440559440559441,
+        "accuracy_history": [
+            0.8951048951048951,
+            0.916083916083916,
+            0.9230769230769231,
+            0.9020979020979021,
+            0.9230769230769231,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9440559440559441,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9300699300699301,
+            0.9440559440559441,
+            0.9300699300699301,
+            0.951048951048951,
+            0.9300699300699301,
+            0.951048951048951,
+            0.951048951048951,
+            0.951048951048951,
+            0.951048951048951,
+            0.951048951048951,
+            0.951048951048951,
+            0.951048951048951,
+            0.951048951048951,
+            0.9440559440559441
+        ],
+        "loss_history": [
+            0.5570535884870516,
+            0.4245696947291181,
+            0.35977876769912825,
+            0.3194279745742158,
+            0.2757217764229208,
+            0.24226055893447848,
+            0.2404864924354153,
+            0.22054354450502595,
+            0.207083852870481,
+            0.19906970097885265,
+            0.18307731743459102,
+            0.1666794149400471,
+            0.16059239010710816,
+            0.16569255959320736,
+            0.16147873842424446,
+            0.15142585780028697,
+            0.16227355552511616,
+            0.1535480330874036,
+            0.16320433384263433,
+            0.1500893308149351,
+            0.15975883373847374,
+            0.13931903456682926,
+            0.14293444187907905,
+            0.14082786206390474,
+            0.1473467651155445,
+            0.14174784795491846,
+            0.15229111529522008,
+            0.14134387455724337
+        ],
+        "total_communication_bytes": 8533840
+    },
+    "partition_stats": {
+        "Hospital_A": {
+            "num_samples": 397,
+            "num_features": 30,
+            "class_distribution": {
+                "0": 158,
+                "1": 239
+            },
+            "class_proportions": {
+                "0": 0.3979848866498741,
+                "1": 0.6020151133501259
+            },
+            "fraction_of_total": 0.7955911823647295
+        },
+        "Hospital_B": {
+            "num_samples": 21,
+            "num_features": 30,
+            "class_distribution": {
+                "0": 18,
+                "1": 3
+            },
+            "class_proportions": {
+                "0": 0.8571428571428571,
+                "1": 0.14285714285714285
+            },
+            "fraction_of_total": 0.04208416833667335
+        },
+        "Hospital_C": {
+            "num_samples": 36,
+            "num_features": 30,
+            "class_distribution": {
+                "0": 33,
+                "1": 3
+            },
+            "class_proportions": {
+                "0": 0.9166666666666666,
+                "1": 0.08333333333333333
+            },
+            "fraction_of_total": 0.07214428857715431
+        },
+        "Hospital_D": {
+            "num_samples": 5,
+            "num_features": 30,
+            "class_distribution": {
+                "0": 3,
+                "1": 2
+            },
+            "class_proportions": {
+                "0": 0.6,
+                "1": 0.4
+            },
+            "fraction_of_total": 0.01002004008016032
+        },
+        "Hospital_E": {
+            "num_samples": 40,
+            "num_features": 30,
+            "class_distribution": {
+                "0": 37,
+                "1": 3
+            },
+            "class_proportions": {
+                "0": 0.925,
+                "1": 0.075
+            },
+            "fraction_of_total": 0.08016032064128256
+        }
+    },
+    "noniid_degree": 0.2801649274319299,
+    "dataset_info": {
+        "name": "breast_cancer",
+        "num_features": 30,
+        "num_classes": 2,
+        "feature_names": [
+            "mean radius",
+            "mean texture",
+            "mean perimeter",
+            "mean area",
+            "mean smoothness",
+            "mean compactness",
+            "mean concavity",
+            "mean concave points",
+            "mean symmetry",
+            "mean fractal dimension",
+            "radius error",
+            "texture error",
+            "perimeter error",
+            "area error",
+            "smoothness error",
+            "compactness error",
+            "concavity error",
+            "concave points error",
+            "symmetry error",
+            "fractal dimension error",
+            "worst radius",
+            "worst texture",
+            "worst perimeter",
+            "worst area",
+            "worst smoothness",
+            "worst compactness",
+            "worst concavity",
+            "worst concave points",
+            "worst symmetry",
+            "worst fractal dimension"
+        ],
+        "class_names": [
+            "malignant",
+            "benign"
+        ],
+        "scaling_method": "standard"
+    }
+}

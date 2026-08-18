@@ -1,0 +1,388 @@
+================================================================================
+VIVA VOCE QUESTIONS AND ANSWERS
+Federated Learning-Based Privacy-Preserving Medical Data Classification
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 1: FEDERATED LEARNING FUNDAMENTALS
+────────────────────────────────────────────────────────────────────────────────
+
+Q1. What is Federated Learning?
+A1. Federated Learning (FL) is a distributed machine learning paradigm where
+    multiple clients (e.g., hospitals) collaboratively train a shared global
+    model without exchanging their raw data. Instead, only model parameters
+    (weights or gradients) are communicated to a central server, which
+    aggregates them to update the global model. This preserves data privacy
+    while enabling learning from distributed datasets.
+
+Q2. Who introduced Federated Learning and when?
+A2. Federated Learning was introduced by Brendan McMahan et al. at Google
+    in their 2017 paper "Communication-Efficient Learning of Deep Networks
+    from Decentralized Data," presented at AISTATS 2017.
+
+Q3. Explain the FedAvg algorithm step by step.
+A3. FedAvg (Federated Averaging) works as follows:
+    1. The server initializes a global model with random weights w₀.
+    2. In each round t, the server selects a subset of K clients.
+    3. The server sends the current global weights wₜ to selected clients.
+    4. Each client k trains the model locally on its data for E epochs
+       using SGD, producing updated weights wₖᵗ⁺¹.
+    5. Each client sends wₖᵗ⁺¹ back to the server.
+    6. The server computes the weighted average:
+       wₜ₊₁ = Σₖ (nₖ/n) × wₖᵗ⁺¹
+       where nₖ is client k's sample count and n is total samples.
+    7. Steps 2-6 repeat for T communication rounds.
+
+Q4. What is the difference between Federated Learning and traditional
+    distributed learning?
+A4. Key differences:
+    - Data distribution: In FL, data is naturally partitioned and often
+      non-IID; in distributed learning, data is typically IID-shuffled.
+    - Data access: In FL, data never leaves the client; in distributed
+      learning, data may be centrally shuffled.
+    - Communication: FL minimizes communication; distributed training
+      may require frequent gradient synchronization.
+    - Heterogeneity: FL handles systems with different data sizes,
+      compute capabilities, and availability.
+
+Q5. What are the types of Federated Learning?
+A5. Three main types:
+    (a) Horizontal FL: Same features, different samples (our project).
+        Example: Multiple hospitals with same test features but different
+        patients.
+    (b) Vertical FL: Same samples, different features.
+        Example: A hospital and an insurance company sharing patients but
+        holding different data attributes.
+    (c) Federated Transfer Learning: Different features AND different
+        samples, using transfer learning to bridge the gap.
+
+Q6. What is a communication round in FL?
+A6. A communication round is one complete cycle of:
+    (1) Server distributes global model → (2) Clients train locally →
+    (3) Clients send updates → (4) Server aggregates.
+    The number of rounds is a key hyperparameter that affects convergence,
+    communication cost, and final accuracy.
+
+Q7. What is the role of the central server in your system?
+A7. The server:
+    - Maintains and distributes the global model
+    - Selects participating clients each round
+    - Receives and validates client updates
+    - Performs FedAvg weighted aggregation
+    - Detects Byzantine (malicious) clients
+    - Evaluates the global model on a test set
+    - Tracks metrics and manages early stopping
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 2: PRIVACY AND SECURITY
+────────────────────────────────────────────────────────────────────────────────
+
+Q8. What is Differential Privacy (DP)?
+A8. Differential Privacy is a mathematical framework that provides formal
+    privacy guarantees. A randomized algorithm M is (ε, δ)-differentially
+    private if for any two adjacent datasets D and D' (differing by one
+    record), and any set of outputs S:
+      P[M(D) ∈ S] ≤ e^ε × P[M(D') ∈ S] + δ
+    Intuitively, adding or removing one person's data doesn't significantly
+    change the output, so individual data cannot be inferred.
+
+Q9. What do epsilon (ε) and delta (δ) represent?
+A9. - Epsilon (ε): The privacy budget. Lower ε means stronger privacy.
+      ε = 0 means perfect privacy (pure randomness).
+      ε = 1.0 (our default) provides strong practical privacy.
+      ε → ∞ means no privacy protection.
+    - Delta (δ): The probability that the ε-guarantee fails. Typically
+      set to a very small value like 10⁻⁵, ensuring the privacy
+      guarantee holds with probability ≥ 1 - δ.
+
+Q10. How do you implement DP in your project?
+A10. Two mechanisms:
+     (a) Gradient Clipping: We bound each gradient's L2 norm to a maximum
+         value C (clip_norm = 1.0). This limits the sensitivity — how much
+         one sample can affect the model update.
+     (b) Gaussian Noise Addition: After clipping, we add Gaussian noise
+         N(0, σ²C²I) to the gradients, where σ is the noise multiplier.
+         This makes it impossible to infer any individual's data from the
+         noisy gradients.
+
+Q11. What is the privacy-accuracy tradeoff?
+A11. Stronger privacy (lower ε, more noise) degrades model accuracy because
+     the added noise distorts the gradient signal. In our experiments:
+     - ε = 10.0: ~95% accuracy (weak privacy, high accuracy)
+     - ε = 1.0:  ~93% accuracy (moderate privacy)
+     - ε = 0.1:  ~88% accuracy (strong privacy, lower accuracy)
+     The tradeoff is fundamental: perfect privacy implies random outputs.
+
+Q12. What is Secure Aggregation?
+A12. Secure Aggregation ensures the server can compute the aggregate of
+     client updates without learning any individual client's update. We
+     simulate this using random masking:
+     1. Each client adds a random mask to its weights before sending.
+     2. The masks are designed to cancel out when summed.
+     3. The server receives masked weights and computes the sum, which
+        equals the true aggregate (masks cancel).
+
+Q13. What is a Byzantine client?
+A13. A Byzantine client is a malicious or faulty participant that sends
+     corrupted model updates to the server. Attacks include:
+     - Random noise injection
+     - Sign flipping (negating gradients)
+     - Label flipping (training on wrong labels)
+     These can degrade or poison the global model.
+
+Q14. How do you detect Byzantine clients?
+A14. We implement Multi-Krum:
+     1. Flatten each client's update into a vector.
+     2. Compute pairwise Euclidean distances between all client updates.
+     3. For each client, sum distances to the n-f-1 nearest neighbors
+        (where f is the expected number of Byzantine clients).
+     4. Clients with the highest scores (most distant from others) are
+        flagged and their updates are excluded from aggregation.
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 3: DATA AND PREPROCESSING
+────────────────────────────────────────────────────────────────────────────────
+
+Q15. What dataset did you use and why?
+A15. We use the Breast Cancer Wisconsin (Diagnostic) dataset because:
+     - It's a well-established medical classification benchmark
+     - 569 samples with 30 numerical features (cell nuclei measurements)
+     - Binary classification (benign vs malignant)
+     - Suitable for demonstrating FL with tabular medical data
+     - Real medical relevance and interpretability
+     - Available through scikit-learn (no download issues)
+
+Q16. What is Non-IID data and why is it important in FL?
+A16. Non-IID (Non-Independent and Identically Distributed) means that the
+     data distribution varies across clients. In healthcare:
+     - Hospital A might treat mostly benign cases (screening center)
+     - Hospital B might be a cancer specialty center (more malignant)
+     - Hospital C might have balanced cases
+     This heterogeneity is realistic and makes FL harder because local
+     models converge to different optima. We simulate Non-IID using the
+     Dirichlet distribution with α = 0.5.
+
+Q17. How do you partition data across clients?
+A17. We use the Dirichlet distribution Dir(α):
+     - For each class, we sample proportions p ~ Dir(α, α, ..., α)
+     - Lower α (e.g., 0.5) produces more heterogeneous splits
+     - Higher α (e.g., 100) approaches IID distribution
+     - We ensure each client has a minimum number of samples
+     This creates realistic, uneven data distributions across hospitals.
+
+Q18. What preprocessing steps do you apply?
+A18. Our preprocessing pipeline:
+     1. Missing Value Imputation: Median strategy using SimpleImputer
+     2. Feature Scaling: StandardScaler (zero mean, unit variance)
+     3. Label Encoding: LabelEncoder for non-numeric labels
+     4. Dataset Balancing: Random oversampling of minority class when
+        the imbalance ratio exceeds 0.8
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 4: MODEL AND TRAINING
+────────────────────────────────────────────────────────────────────────────────
+
+Q19. Describe your neural network architecture.
+A19. We use a feedforward deep neural network:
+     - Input Layer: 30 neurons (features)
+     - Hidden Layer 1: 128 neurons + BatchNorm + ReLU + Dropout(0.3)
+     - Hidden Layer 2: 64 neurons + BatchNorm + ReLU + Dropout(0.3)
+     - Hidden Layer 3: 32 neurons + BatchNorm + ReLU + Dropout(0.3)
+     - Output Layer: 1 neuron + Sigmoid (binary classification)
+     Total trainable parameters: ~15,000
+
+Q20. Why use BatchNorm and Dropout?
+A20. - Batch Normalization: Normalizes activations within mini-batches,
+       stabilizing training, allowing higher learning rates, and acting
+       as a mild regularizer. Especially helpful in FL where local data
+       distributions differ.
+     - Dropout: Randomly deactivates 30% of neurons during training,
+       preventing overfitting and improving generalization. Critical in
+       FL because clients have small local datasets.
+
+Q21. What optimizer and loss function do you use?
+A21. - Optimizer: Adam (Adaptive Moment Estimation) with lr=0.001 and
+       weight_decay=1e-5. Adam combines the benefits of AdaGrad (adaptive
+       learning rates) and RMSProp (momentum), making it robust to
+       different data distributions across clients.
+     - Loss: Binary Cross-Entropy with Logits (BCEWithLogitsLoss), which
+       combines sigmoid and BCE for numerical stability.
+
+Q22. What is early stopping and why do you use it?
+A22. Early stopping monitors the validation metric (accuracy) and stops
+     training if it doesn't improve for a specified number of rounds
+     (patience = 10). This prevents:
+     - Overfitting to training data
+     - Wasting computation on unnecessary rounds
+     - Privacy budget exhaustion (in DP, each round costs privacy)
+
+Q23. How do you compare federated and centralized learning?
+A23. We train the same neural network architecture:
+     - Centralized: All data combined, standard training for 100 epochs
+     - Federated: Data partitioned across 5 clients, 50 rounds × 5 local
+       epochs
+     We compare: accuracy, precision, recall, F1, AUC-ROC, and training
+     time. The centralized model serves as the upper bound.
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 5: EXPERIMENTS AND RESULTS
+────────────────────────────────────────────────────────────────────────────────
+
+Q24. What experiments did you conduct?
+A24. Six experiments:
+     1. Federated vs Centralized: Baseline comparison
+     2. IID vs Non-IID: Impact of data heterogeneity
+     3. Varying Clients (2-10): Scalability analysis
+     4. Varying Rounds (10-100): Convergence analysis
+     5. Privacy-Accuracy Tradeoff: Different ε values
+     6. Byzantine Robustness: Impact of malicious clients
+
+Q25. What metrics do you use for evaluation?
+A25. - Accuracy: Fraction of correct predictions
+     - Precision: TP / (TP + FP) — important to minimize false positives
+     - Recall: TP / (TP + FN) — important to catch all malignant cases
+     - F1-Score: Harmonic mean of precision and recall
+     - AUC-ROC: Area under the ROC curve (classification quality)
+     - Communication Cost: Total bytes transferred
+     - Training Time: Wall-clock time
+     - Privacy Score: Normalized privacy budget consumption
+
+Q26. How does increasing the number of clients affect performance?
+A26. More clients generally:
+     - Increases total data (if each hospital has unique patients)
+     - Increases communication cost per round
+     - May slow convergence due to more heterogeneous updates
+     - Provides better generalization if data is diverse
+     In our experiments, 5 clients achieves a good balance.
+
+Q27. What is the impact of Non-IID on accuracy?
+A27. Non-IID distributions cause "client drift" — each client's local
+     model converges toward a different optimum based on its skewed data.
+     This results in 1-3% accuracy drop compared to IID. Mitigation
+     strategies include more communication rounds, FedProx regularization,
+     and local batch normalization.
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 6: SYSTEM DESIGN AND IMPLEMENTATION
+────────────────────────────────────────────────────────────────────────────────
+
+Q28. What programming language and frameworks did you use?
+A28. - Language: Python 3.10+
+     - ML Framework: PyTorch 2.0+
+     - Dashboard: Flask 3.0 + Plotly.js
+     - Visualization: Matplotlib, Seaborn
+     - Explainability: SHAP (gradient-based fallback)
+     - Containerization: Docker
+
+Q29. Explain your modular architecture.
+A29. The system has six independent modules:
+     1. dataset/: Data loading, preprocessing, partitioning
+     2. models/: Neural network, logistic regression, factory
+     3. client/: Local training, validation, DP application
+     4. server/: FedAvg aggregation, evaluation, early stopping
+     5. privacy/: DP, secure aggregation, Byzantine detection
+     6. dashboard/: Flask API + Plotly.js visualization
+     Each module can be developed, tested, and extended independently.
+
+Q30. How does the dashboard work?
+A30. The Flask dashboard:
+     - Reads experiment results from JSON files in the results/ directory
+     - Serves a single-page application with Plotly.js interactive charts
+     - API endpoints: /api/federated-results, /api/clients, /api/privacy
+     - Displays: stat cards, accuracy/loss curves, client table,
+       privacy metrics, communication costs, FL vs centralized comparison
+     - Uses dark theme with glassmorphism and micro-animations
+
+Q31. How do you ensure reproducibility?
+A31. - Fixed random seeds (42) across Python, NumPy, and PyTorch
+     - Deterministic CUDA operations (cudnn.deterministic = True)
+     - All hyperparameters centralized in config.py
+     - Results saved as JSON with full configuration metadata
+     - Model checkpoints saved for each experiment
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 7: ADVANCED TOPICS
+────────────────────────────────────────────────────────────────────────────────
+
+Q32. What is client drift in federated learning?
+A32. Client drift occurs when individual clients' local models diverge from
+     the global optimum due to heterogeneous (Non-IID) local data. After
+     several local SGD steps, each client's model specializes on its own
+     data distribution, and averaging these divergent models may produce a
+     suboptimal global model. FedProx addresses this by adding a proximal
+     term to penalize large deviations from the global model.
+
+Q33. What is the difference between FedAvg and FedProx?
+A33. FedAvg: Simple weighted averaging of client parameters.
+     FedProx: Adds a proximal term (μ/2)||w - wₜ||² to each client's loss,
+     penalizing large deviations from the global model. This stabilizes
+     training under Non-IID conditions and partial participation.
+
+Q34. What is communication compression in FL?
+A34. Communication compression reduces the bandwidth needed to exchange
+     model updates. Methods include:
+     - Top-K Sparsification: Only send the K largest gradient components
+     - Random Sparsification: Send a random subset of gradients
+     - Quantization: Reduce precision (e.g., 32-bit → 8-bit)
+     We implement Top-K sparsification keeping the top 10% of gradients.
+
+Q35. What is model explainability and why is it important?
+A35. Model explainability reveals why a model makes specific predictions.
+     In healthcare, it's critical because:
+     - Doctors need to understand and trust AI recommendations
+     - Regulatory requirements may mandate explainability
+     - Helps identify model biases or errors
+     We use gradient-based feature importance (and SHAP when available)
+     to rank which medical features most influence predictions.
+
+Q36. How would you deploy this in a real hospital environment?
+A36. Real deployment would require:
+     1. Encrypted communication channels (TLS/SSL) between hospitals
+     2. Formal differential privacy auditing and compliance review
+     3. Integration with hospital EHR (Electronic Health Record) systems
+     4. Federated data governance agreements between institutions
+     5. Regulatory approval (IRB, HIPAA compliance documentation)
+     6. Continuous monitoring and model validation by clinical staff
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 8: GENERAL / CHALLENGING QUESTIONS
+────────────────────────────────────────────────────────────────────────────────
+
+Q37. What are the limitations of your project?
+A37. - Simulated environment (not real hospitals)
+     - Limited dataset size (569 samples for breast cancer)
+     - No real network communication (simulated locally)
+     - DP noise may affect clinical-grade accuracy requirements
+     - Only tabular data (no medical imaging with CNNs)
+     - Byzantine simulation is simplified
+
+Q38. How is your project different from existing work?
+A38. Our project uniquely combines:
+     - Configurable DP with privacy budget tracking and scoring
+     - Secure aggregation simulation with masking
+     - Byzantine detection using Multi-Krum
+     - Non-IID data simulation using Dirichlet distribution
+     - Interactive visualization dashboard
+     - Gradient-based model explainability
+     - Comprehensive experiment suite with tradeoff analysis
+     Most existing work addresses only one or two of these aspects.
+
+Q39. What would you improve if you had more time?
+A39. - Implement personalized FL (FedPer, pFedMe)
+     - Add medical imaging support (chest X-rays with CNNs)
+     - Use actual Flower framework for real network communication
+     - Implement asynchronous FL for heterogeneous systems
+     - Add formal privacy accounting (Rényi DP, moments accountant)
+     - Deploy with a real hospital pilot study
+
+Q40. Can federated learning guarantee that no information is leaked?
+A40. No. FL alone does not guarantee zero information leakage. Research has
+     shown that model updates can leak training data through:
+     - Gradient inversion attacks (reconstructing inputs from gradients)
+     - Membership inference attacks (determining if a sample was used)
+     This is why we add differential privacy (provable guarantee) and
+     secure aggregation (cryptographic protection) on top of FL.
+
+================================================================================
+END OF VIVA QUESTIONS
+================================================================================

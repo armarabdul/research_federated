@@ -1,0 +1,296 @@
+======================================================================
+  Federated Learning - Privacy-Preserving Medical Classification
+  M.Tech Final Year Project - Screenshot Evidence Generator
+======================================================================
+  Output directory: C:\Users\kfazl\OneDrive\Desktop\mtech_main\screenshots
+
+
+======================================================================
+  SECTION 5.2 — DATASET PREPROCESSING MODULE
+======================================================================
+
+[5.2.1] Loading Breast Cancer Wisconsin dataset from sklearn...
+20:31:34 | DataLoader           | INFO     | Loading dataset: breast_cancer
+20:31:34 | DataLoader           | INFO     | Dataset loaded: 569 samples, 30 features, 2 classes
+20:31:34 | DataLoader           | INFO     | Class distribution: {np.int64(0): np.int64(212), np.int64(1): np.int64(357)}
+  ✔ Dataset loaded: 569 samples × 30 features
+  ✔ Classes: [np.str_('malignant'), np.str_('benign')]
+  ✔ Feature count: 30
+  ✔ Sample features (first row):
+    [1.799e+01 1.038e+01 1.228e+02 1.001e+03 1.184e-01 2.776e-01 3.001e-01
+ 1.471e-01]
+
+[5.2.2] Feature extraction
+  ✔ Feature names (first 10): [np.str_('mean radius'), np.str_('mean texture'), np.str_('mean perimeter'), np.str_('mean area'), np.str_('mean smoothness'), np.str_('mean compactness'), np.str_('mean concavity'), np.str_('mean concave points'), np.str_('mean symmetry'), np.str_('mean fractal dimension')]
+  ✔ Feature matrix shape: (569, 30)
+
+[5.2.3] Label extraction
+  ✔ Class 0 (malignant): 212 samples
+  ✔ Class 1 (benign): 357 samples
+
+[5.2.4] Applying StandardScaler preprocessing...
+20:31:34 | DataLoader           | INFO     | Starting preprocessing pipeline...
+20:31:34 | DataLoader           | INFO     | Features scaled using standard scaler
+20:31:34 | DataLoader           | INFO     | Balancing dataset (imbalance ratio: 0.594)
+20:31:34 | DataLoader           | INFO     | Dataset balanced: 714 samples
+20:31:34 | DataLoader           | INFO     | Preprocessing complete: 714 samples, 30 features
+  ✔ Scaler: StandardScaler
+  ✔ Preprocessed shape: (714, 30)
+  ✔ Mean after scaling: [0.2016 0.1078 0.2062 0.2004 0.1259]
+  ✔ Std  after scaling: [1.0729 0.9866 1.0742 1.0988 1.0185]
+
+[5.2.5] Train-Test Split
+20:31:34 | DataLoader           | INFO     | Data split — Train: 499, Val: 72, Test: 143
+  ✔ Train set: 499 samples
+  ✔ Val   set: 72 samples
+  ✔ Test  set: 143 samples
+  ✔ Total     : 714 samples
+
+  Dataset info: {'name': 'breast_cancer', 'num_features': 30, 'num_classes': 2, 'feature_names': [np.str_('mean radius'), np.str_('mean texture'), np.str_('mean perimeter'), np.str_('mean area'), np.str_('mean smoothness'), np.str_('mean compactness'), np.str_('mean concavity'), np.str_('mean concave points'), np.str_('mean symmetry'), np.str_('mean fractal dimension'), np.str_('radius error'), np.str_('texture error'), np.str_('perimeter error'), np.str_('area error'), np.str_('smoothness error'), np.str_('compactness error'), np.str_('concavity error'), np.str_('concave points error'), np.str_('symmetry error'), np.str_('fractal dimension error'), np.str_('worst radius'), np.str_('worst texture'), np.str_('worst perimeter'), np.str_('worst area'), np.str_('worst smoothness'), np.str_('worst compactness'), np.str_('worst concavity'), np.str_('worst concave points'), np.str_('worst symmetry'), np.str_('worst fractal dimension')], 'class_names': [np.str_('malignant'), np.str_('benign')], 'scaling_method': 'standard'}
+======================================================================
+  Section 5.2 preprocessing complete.
+======================================================================
+
+======================================================================
+  SECTION 5.4 / 5.6 / 5.7 / 5.8 — FEDERATED LEARNING PIPELINE
+======================================================================
+
+[Step 1] Loading and preprocessing data...
+20:31:34 | DataLoader           | INFO     | Loading dataset: breast_cancer
+20:31:34 | DataLoader           | INFO     | Dataset loaded: 569 samples, 30 features, 2 classes
+20:31:34 | DataLoader           | INFO     | Class distribution: {np.int64(0): np.int64(212), np.int64(1): np.int64(357)}
+20:31:34 | DataLoader           | INFO     | Starting preprocessing pipeline...
+20:31:34 | DataLoader           | INFO     | Features scaled using standard scaler
+20:31:34 | DataLoader           | INFO     | Balancing dataset (imbalance ratio: 0.594)
+20:31:34 | DataLoader           | INFO     | Dataset balanced: 714 samples
+20:31:34 | DataLoader           | INFO     | Preprocessing complete: 714 samples, 30 features
+20:31:34 | DataLoader           | INFO     | Data split — Train: 499, Val: 72, Test: 143
+  ✔ Train: (499, 30), Test: (143, 30)
+
+[Step 2] Partitioning data across 5 hospital clients (Non-IID)...
+20:31:34 | DataPartitioner      | INFO     | Partitioning 499 samples across 5 clients using 'non_iid' distribution
+20:31:34 | DataPartitioner      | INFO     | ============================================================
+20:31:34 | DataPartitioner      | INFO     | Data Partition Summary
+20:31:34 | DataPartitioner      | INFO     | ============================================================
+20:31:34 | DataPartitioner      | INFO     |   Hospital_A      │ Samples:   397 │ Distribution: {0: 158, 1: 239} │ Fraction: 79.56%
+20:31:34 | DataPartitioner      | INFO     |   Hospital_B      │ Samples:    21 │ Distribution: {0: 18, 1: 3} │ Fraction: 4.21%
+20:31:34 | DataPartitioner      | INFO     |   Hospital_C      │ Samples:    36 │ Distribution: {0: 33, 1: 3} │ Fraction: 7.21%
+20:31:34 | DataPartitioner      | INFO     |   Hospital_D      │ Samples:     5 │ Distribution: {0: 3, 1: 2} │ Fraction: 1.00%
+20:31:34 | DataPartitioner      | INFO     |   Hospital_E      │ Samples:    40 │ Distribution: {0: 37, 1: 3} │ Fraction: 8.02%
+20:31:34 | DataPartitioner      | INFO     | ============================================================
+  ✔ Hospital_A: 397 samples | class dist: {0: 158, 1: 239}
+  ✔ Hospital_B: 21 samples | class dist: {0: 18, 1: 3}
+  ✔ Hospital_C: 36 samples | class dist: {0: 33, 1: 3}
+  ✔ Hospital_D: 5 samples | class dist: {0: 3, 1: 2}
+  ✔ Hospital_E: 40 samples | class dist: {0: 37, 1: 3}
+  ✔ Non-IID degree: 0.2802
+
+[Step 3] Initializing global model, clients, and server...
+  ✔ Model: neural_network | Params: 14,785
+20:31:39 | DifferentialPrivacy  | INFO     | Differential Privacy initialized: ε=1.0, δ=1e-05, clip_norm=1.0, noise=0.1
+20:31:39 | FederatedClient      | INFO     | Client 'Hospital_A' initialized: 397 samples, lr=0.001, epochs=5
+  ✔ Client 'Hospital_A' ready: 397 samples, DP=True
+20:31:39 | DifferentialPrivacy  | INFO     | Differential Privacy initialized: ε=1.0, δ=1e-05, clip_norm=1.0, noise=0.1
+20:31:39 | FederatedClient      | INFO     | Client 'Hospital_B' initialized: 21 samples, lr=0.001, epochs=5
+  ✔ Client 'Hospital_B' ready: 21 samples, DP=True
+20:31:39 | DifferentialPrivacy  | INFO     | Differential Privacy initialized: ε=1.0, δ=1e-05, clip_norm=1.0, noise=0.1
+20:31:39 | FederatedClient      | INFO     | Client 'Hospital_C' initialized: 36 samples, lr=0.001, epochs=5
+  ✔ Client 'Hospital_C' ready: 36 samples, DP=True
+20:31:39 | DifferentialPrivacy  | INFO     | Differential Privacy initialized: ε=1.0, δ=1e-05, clip_norm=1.0, noise=0.1
+20:31:39 | FederatedClient      | INFO     | Client 'Hospital_D' initialized: 5 samples, lr=0.001, epochs=5
+  ✔ Client 'Hospital_D' ready: 5 samples, DP=True
+20:31:39 | DifferentialPrivacy  | INFO     | Differential Privacy initialized: ε=1.0, δ=1e-05, clip_norm=1.0, noise=0.1
+20:31:39 | FederatedClient      | INFO     | Client 'Hospital_E' initialized: 40 samples, lr=0.001, epochs=5
+  ✔ Client 'Hospital_E' ready: 40 samples, DP=True
+20:31:39 | SecureAggregation    | INFO     | Secure Aggregation initialized for 5 clients
+20:31:39 | ByzantineDetection   | INFO     | Byzantine detection: method=krum
+20:31:39 | FederatedServer      | INFO     | Server initialized: 10 rounds, strategy=fedavg
+  ✔ Server initialized | Strategy: FedAvg | Rounds: 10
+
+[Step 4] FEDERATED TRAINING LOOP — 10 Communication Rounds
+   Round   Clients    Glob Acc    Glob Loss      Best      Time
+  ------  --------  ----------  -----------  --------  --------
+20:31:40 | FederatedClient      | INFO     | Client Hospital_A: loss=0.6030, acc=0.6907, time=0.91s
+
+  [5.4] Client Training — Round 1
+        Client:        Hospital_A
+        Local samples: 397
+        Local epochs:  5
+        Train loss:    0.6030
+        Train acc:     0.6907
+        Training time: 0.91s
+        DP applied:    True
+20:31:40 | FederatedClient      | INFO     | Client Hospital_B: loss=0.6089, acc=0.7143, time=0.06s
+
+  [5.4] Client Training — Round 1
+        Client:        Hospital_B
+        Local samples: 21
+        Local epochs:  5
+        Train loss:    0.6089
+        Train acc:     0.7143
+        Training time: 0.06s
+        DP applied:    True
+20:31:40 | FederatedClient      | INFO     | Client Hospital_C: loss=0.5870, acc=0.7556, time=0.13s
+
+  [5.4] Client Training — Round 1
+        Client:        Hospital_C
+        Local samples: 36
+        Local epochs:  5
+        Train loss:    0.5870
+        Train acc:     0.7556
+        Training time: 0.13s
+        DP applied:    True
+20:31:40 | FederatedClient      | INFO     | Client Hospital_D: loss=0.6121, acc=0.6000, time=0.07s
+
+  [5.4] Client Training — Round 1
+        Client:        Hospital_D
+        Local samples: 5
+        Local epochs:  5
+        Train loss:    0.6121
+        Train acc:     0.6000
+        Training time: 0.07s
+        DP applied:    True
+20:31:40 | FederatedClient      | INFO     | Client Hospital_E: loss=0.5921, acc=0.7950, time=0.12s
+
+  [5.4] Client Training — Round 1
+        Client:        Hospital_E
+        Local samples: 40
+        Local epochs:  5
+        Train loss:    0.5921
+        Train acc:     0.7950
+        Training time: 0.12s
+        DP applied:    True
+
+  [5.4] Weight transmission: 5 clients -> Server
+20:31:40 | FederatedServer      | INFO     | Round 1: Aggregating 5 clients
+20:31:40 | FederatedServer      | INFO     | Round 1: accuracy=0.8951, best=0.8951
+       1         5      0.8951       0.5571    0.8951     1.41s
+20:31:41 | FederatedClient      | INFO     | Client Hospital_A: loss=0.4781, acc=0.8574, time=0.99s
+20:31:41 | FederatedClient      | INFO     | Client Hospital_B: loss=0.6211, acc=0.6762, time=0.05s
+20:31:41 | FederatedClient      | INFO     | Client Hospital_C: loss=0.6089, acc=0.6833, time=0.10s
+20:31:41 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5340, acc=0.8000, time=0.04s
+20:31:41 | FederatedClient      | INFO     | Client Hospital_E: loss=0.6470, acc=0.6100, time=0.09s
+20:31:41 | FederatedServer      | INFO     | Round 2: Aggregating 5 clients
+20:31:41 | FederatedServer      | INFO     | Round 2: accuracy=0.8951, best=0.8951
+       2         5      0.8951       0.4342    0.8951     1.36s
+20:31:42 | FederatedClient      | INFO     | Client Hospital_A: loss=0.3979, acc=0.8962, time=0.56s
+20:31:42 | FederatedClient      | INFO     | Client Hospital_B: loss=0.6801, acc=0.5333, time=0.04s
+20:31:42 | FederatedClient      | INFO     | Client Hospital_C: loss=0.6772, acc=0.5778, time=0.08s
+20:31:42 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5077, acc=0.8400, time=0.05s
+20:31:42 | FederatedClient      | INFO     | Client Hospital_E: loss=0.6880, acc=0.5400, time=0.08s
+20:31:42 | FederatedServer      | INFO     | Round 3: Aggregating 5 clients
+20:31:42 | FederatedServer      | INFO     | Round 3: accuracy=0.9021, best=0.9021
+       3         5      0.9021       0.3547    0.9021     0.89s
+20:31:43 | FederatedClient      | INFO     | Client Hospital_A: loss=0.3357, acc=0.9169, time=0.47s
+20:31:43 | FederatedClient      | INFO     | Client Hospital_B: loss=0.7179, acc=0.5524, time=0.04s
+20:31:43 | FederatedClient      | INFO     | Client Hospital_C: loss=0.7101, acc=0.5444, time=0.07s
+20:31:43 | FederatedClient      | INFO     | Client Hospital_D: loss=0.4863, acc=0.8000, time=0.04s
+20:31:43 | FederatedClient      | INFO     | Client Hospital_E: loss=0.7611, acc=0.4750, time=0.08s
+20:31:43 | FederatedServer      | INFO     | Round 4: Aggregating 5 clients
+20:31:43 | FederatedServer      | INFO     | Round 4: accuracy=0.8951, best=0.9021
+       4         5      0.8951       0.3120    0.9021     0.76s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_A: loss=0.3029, acc=0.9204, time=0.47s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_B: loss=0.7343, acc=0.5143, time=0.04s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_C: loss=0.7747, acc=0.5778, time=0.07s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5293, acc=0.8000, time=0.03s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_E: loss=0.8370, acc=0.5150, time=0.08s
+20:31:44 | FederatedServer      | INFO     | Round 5: Aggregating 5 clients
+20:31:44 | FederatedServer      | INFO     | Round 5: accuracy=0.9231, best=0.9231
+       5         5      0.9231       0.2607    0.9231     0.77s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_A: loss=0.2674, acc=0.9375, time=0.49s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_B: loss=0.7882, acc=0.5143, time=0.05s
+20:31:44 | FederatedClient      | INFO     | Client Hospital_C: loss=0.8462, acc=0.5611, time=0.10s
+20:31:45 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5187, acc=0.8000, time=0.05s
+20:31:45 | FederatedClient      | INFO     | Client Hospital_E: loss=0.8693, acc=0.5350, time=0.10s
+20:31:45 | FederatedServer      | INFO     | Round 6: Aggregating 5 clients
+20:31:45 | FederatedServer      | INFO     | Round 6: accuracy=0.9301, best=0.9301
+       6         5      0.9301       0.2314    0.9301     1.02s
+20:31:45 | FederatedClient      | INFO     | Client Hospital_A: loss=0.2428, acc=0.9310, time=0.48s
+20:31:45 | FederatedClient      | INFO     | Client Hospital_B: loss=0.8580, acc=0.5810, time=0.04s
+20:31:45 | FederatedClient      | INFO     | Client Hospital_C: loss=0.9481, acc=0.5500, time=0.09s
+20:31:46 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5200, acc=0.8000, time=0.04s
+20:31:46 | FederatedClient      | INFO     | Client Hospital_E: loss=0.9471, acc=0.4750, time=0.11s
+20:31:46 | FederatedServer      | INFO     | Round 7: Aggregating 5 clients
+20:31:46 | FederatedServer      | INFO     | Round 7: accuracy=0.9301, best=0.9301
+       7         5      0.9301       0.2274    0.9301     0.83s
+20:31:46 | FederatedClient      | INFO     | Client Hospital_A: loss=0.2118, acc=0.9506, time=0.75s
+20:31:47 | FederatedClient      | INFO     | Client Hospital_B: loss=0.8826, acc=0.5714, time=0.08s
+20:31:47 | FederatedClient      | INFO     | Client Hospital_C: loss=0.9849, acc=0.5333, time=0.20s
+20:31:47 | FederatedClient      | INFO     | Client Hospital_D: loss=0.4795, acc=0.8000, time=0.08s
+20:31:47 | FederatedClient      | INFO     | Client Hospital_E: loss=1.0147, acc=0.4850, time=0.19s
+20:31:47 | FederatedServer      | INFO     | Round 8: Aggregating 5 clients
+20:31:47 | FederatedServer      | INFO     | Round 8: accuracy=0.9231, best=0.9301
+       8         5      0.9231       0.2016    0.9301     1.43s
+20:31:48 | FederatedClient      | INFO     | Client Hospital_A: loss=0.2001, acc=0.9476, time=0.63s
+20:31:48 | FederatedClient      | INFO     | Client Hospital_B: loss=0.8901, acc=0.5619, time=0.04s
+20:31:48 | FederatedClient      | INFO     | Client Hospital_C: loss=1.0353, acc=0.5056, time=0.09s
+20:31:48 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5456, acc=0.8000, time=0.04s
+20:31:48 | FederatedClient      | INFO     | Client Hospital_E: loss=1.0495, acc=0.5050, time=0.10s
+20:31:48 | FederatedServer      | INFO     | Round 9: Aggregating 5 clients
+20:31:48 | FederatedServer      | INFO     | Round 9: accuracy=0.9441, best=0.9441
+       9         5      0.9441       0.1894    0.9441     0.98s
+20:31:49 | FederatedClient      | INFO     | Client Hospital_A: loss=0.1876, acc=0.9451, time=0.58s
+20:31:49 | FederatedClient      | INFO     | Client Hospital_B: loss=0.9303, acc=0.5905, time=0.04s
+20:31:49 | FederatedClient      | INFO     | Client Hospital_C: loss=1.0833, acc=0.5778, time=0.09s
+20:31:49 | FederatedClient      | INFO     | Client Hospital_D: loss=0.5209, acc=0.8000, time=0.04s
+20:31:49 | FederatedClient      | INFO     | Client Hospital_E: loss=1.1072, acc=0.5050, time=0.09s
+20:31:49 | FederatedServer      | INFO     | Round 10: Aggregating 5 clients
+20:31:49 | FederatedServer      | INFO     | Round 10: accuracy=0.9231, best=0.9441
+      10         5      0.9231       0.1932    0.9441     0.92s
+
+======================================================================
+  SECTION 5.7 - MODEL EVALUATION
+======================================================================
+  Final Global Model Evaluation on Test Set:
+  +---------------------------------------------+
+  |  Accuracy:   0.9231                        |
+  |  Precision:  0.9334                        |
+  |  Recall:     0.9231                        |
+  |  F1-Score:   0.9227                        |
+  |  AUC-ROC:    0.9974569640062598                       |
+  |  Test Loss:  0.1932                        |
+  +---------------------------------------------+
+
+  Confusion Matrix:
+  TN=61  FP=11
+  FN=0  TP=71
+
+  Best Accuracy Achieved: 0.9441
+  Total Training Time:    10.39s
+  Communication Rounds:   10
+
+======================================================================
+  SECTION 5.8 — SYSTEM EXECUTION COMPLETE
+======================================================================
+  ✔ Server terminated cleanly after 10 rounds
+  ✔ All 5 hospital clients participated
+  ✔ FedAvg aggregation performed each round
+  ✔ Differential Privacy applied to all client updates
+  ✔ Global model saved to results/checkpoints/
+  ✔ Final accuracy: 0.9231
+======================================================================
+
+[PLOTS] Generating accuracy and loss graphs...
+[PLOT] Saved accuracy graph → C:\Users\kfazl\OneDrive\Desktop\mtech_main\screenshots\fig_5_7_accuracy_graph.png
+[PLOT] Saved loss graph    → C:\Users\kfazl\OneDrive\Desktop\mtech_main\screenshots\fig_5_7_loss_graph.png
+
+
+======================================================================
+  SUMMARY - All evidence generated
+======================================================================
+  Section 5.2  -> preprocessing output (this terminal)
+  Section 5.4  -> client training details (this terminal)
+  Section 5.6  -> FedAvg aggregation rounds (this terminal)
+  Section 5.7  -> evaluation metrics + graphs
+                  C:\Users\kfazl\OneDrive\Desktop\mtech_main\screenshots\fig_5_7_accuracy_graph.png
+                  C:\Users\kfazl\OneDrive\Desktop\mtech_main\screenshots\fig_5_7_loss_graph.png
+  Section 5.8  -> full execution summary (this terminal)
+  Section 6.2  -> testing results (this terminal)
+  Section 6.3  -> module testing (this terminal)
+======================================================================
+
+  Final Model Accuracy : 0.9231  (92.31%)
+  Final Model F1-Score : 0.9227
+  Final AUC-ROC        : 0.9974569640062598
+  Communication Rounds : 10
+======================================================================

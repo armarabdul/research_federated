@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  # Federated Learning Training Service
+  fl-training:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fl-medical-training
+    volumes:
+      - ./results:/app/results
+      - ./graphs:/app/graphs
+      - ./models/checkpoints:/app/models/checkpoints
+      - ./logs:/app/logs
+    command: python train.py --mode all
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # Dashboard Service
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fl-medical-dashboard
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./results:/app/results
+      - ./graphs:/app/graphs
+    command: python dashboard/app.py
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - fl-training
